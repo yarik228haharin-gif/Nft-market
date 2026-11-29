@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <title>NFT Market</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand"><span class="gem">◆</span><span>NFT <b>MARKET</b></span></div>
+      <span class="status"><i></i> ONLINE</span>
+    </header>
+
+    <h1 id="page-title">Параметры оффера</h1>
+
+    <section class="section">
+      <label for="amount" data-i18n="amount">Сумма сделки</label>
+      <input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="Например: 1000">
+    </section>
+
+    <section class="section">
+      <label data-i18n="currency">Валюта</label>
+      <div class="segmented" id="currency-options">
+        <button class="option selected" type="button" data-value="Stars">⭐ Stars</button>
+        <button class="option" type="button" data-value="Gram">💎 Gram</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <label for="language" data-i18n="language">Язык меню</label>
+      <select id="language">
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+        <option value="zh">中文</option>
+        <option value="ar">العربية</option>
+      </select>
+    </section>
+
+    <section class="section">
+      <label data-i18n="display">Вид NFT в чате</label>
+      <div class="segmented" id="display-options">
+        <button class="option selected" type="button" data-value="GIF">GIF</button>
+        <button class="option" type="button" data-value="Image">Картинка</button>
+        <button class="option" type="button" data-value="Link">NFT Ссылка</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <label data-i18n="links">Ссылка на NFT (один или несколько)</label>
+      <div id="nft-list">
+        <div class="nft-row">
+          <input class="nft-url" type="url" placeholder="https://t.me/nft/PlushPepe-1">
+          <button class="remove" type="button" aria-label="Удалить NFT" hidden>×</button>
+        </div>
+      </div>
+      <button class="add-button" id="add-nft" type="button">＋ Добавить ещё один NFT</button>
+    </section>
+
+    <button class="primary" id="generate" type="button">Сгенерировать команду</button>
+
+    <section class="result" id="result" hidden>
+      <label data-i18n="result">Результат</label>
+      <pre id="output"></pre>
+      <button class="primary" id="copy" type="button">Копировать данные</button>
+      <p class="hint" id="copy-status" aria-live="polite"></p>
+    </section>
+
+    <p class="footer">NFT Market · Mini App</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
