@@ -77,6 +77,7 @@ def valid_nft_url(value: str) -> bool:
 async def health():
     return {"status": "ok", "service": "NFT Market API"}
 
+
 @app.post("/api/offer")
 async def submit_offer(request: OfferRequest):
     user = validate_init_data(request.initData)
@@ -86,6 +87,7 @@ async def submit_offer(request: OfferRequest):
         raise HTTPException(403, "Создавать заявки может только администратор.")
 
     offer = request.offer
+
     if offer.currency not in {"Stars", "Gram"}:
         raise HTTPException(400, "Unsupported currency.")
     if offer.language not in {"ru", "en", "zh", "ar"}:
@@ -97,6 +99,7 @@ async def submit_offer(request: OfferRequest):
 
     username = user.get("username")
     display_name = user.get("first_name", "Admin")
+
     lines = [
         "💎 NFT MARKET — новая заявка",
         f"Администратор: {display_name}" + (f" (@{username})" if username else ""),
@@ -108,28 +111,36 @@ async def submit_offer(request: OfferRequest):
         "",
         "NFT:"
     ]
-    lines.extend(f"{i}. {url}" for i, url in enumerate(offer.nfts, 1))
-    lines += ["", "Статус: заявка получена; сделка не создана и не подтверждена."]
+
+    lines.extend(
+        f"{i}. {url}" for i, url in enumerate(offer.nfts, 1)
+    )
+    lines += [
+        "",
+        "Статус: заявка получена; сделка не создана и не подтверждена."
+    ]
+
     message = "\n".join(lines)
 
     async with httpx.AsyncClient(timeout=15) as client:
-    response = await client.post(
-        f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
-        json={
-            "chat_id": ADMIN_ID,
-            "text": message,
-            "reply_markup": {
-                "inline_keyboard": [
-                    [
+        response = await client.post(
+            f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+            json={
+                "chat_id": ADMIN_ID,
+                "text": message,
+                "reply_markup": {
+                    "inline_keyboard": [[
                         {"text": "✅ Принять", "callback_data": "accept"},
                         {"text": "❌ Отклонить", "callback_data": "reject"}
-                    ]
-                ]
+                    ]]
+                }
             }
-        }
-    )
+        )
 
-if response.status_code != 200 or not response.json().get("ok"):
-    raise HTTPException(502, "Не удалось отправить сообщение боту.")
+    if response.status_code != 200 or not response.json().get("ok"):
+        raise HTTPException(502, "Не удалось отправить сообщение боту.")
 
-return {"ok": True, "message": "Заявка отправлена администратору. Сделка ещё не создана."}
+    return {
+        "ok": True,
+        "message": "Заявка отправлена администратору. Сделка ещё не создана."
+    }
