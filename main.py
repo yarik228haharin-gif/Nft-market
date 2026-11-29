@@ -132,4 +132,4 @@ async def submit_offer(request: OfferRequest):
 if response.status_code != 200 or not response.json().get("ok"):
     raise HTTPException(502, "Не удалось отправить сообщение боту.")
 
-    return {"ok": True, "message": "Заявка отправлена администратору. Сделка ещё не создана."}
+return {"ok": True, "message": "Заявка отправлена администратору. Сделка ещё не создана."}
