@@ -113,11 +113,23 @@ async def submit_offer(request: OfferRequest):
     message = "\n".join(lines)
 
     async with httpx.AsyncClient(timeout=15) as client:
-        response = await client.post(
-            f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
-            json={"chat_id": ADMIN_ID, "text": message}
-        )
-    if response.status_code != 200 or not response.json().get("ok"):
-        raise HTTPException(502, "Не удалось отправить сообщение боту.")
+    response = await client.post(
+        f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+        json={
+            "chat_id": ADMIN_ID,
+            "text": message,
+            "reply_markup": {
+                "inline_keyboard": [
+                    [
+                        {"text": "✅ Принять", "callback_data": "accept"},
+                        {"text": "❌ Отклонить", "callback_data": "reject"}
+                    ]
+                ]
+            }
+        }
+    )
+
+if response.status_code != 200 or not response.json().get("ok"):
+    raise HTTPException(502, "Не удалось отправить сообщение боту.")
 
     return {"ok": True, "message": "Заявка отправлена администратору. Сделка ещё не создана."}
